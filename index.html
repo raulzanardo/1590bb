@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Layout do pedal · 1590BB</title>
+    <style>
+      :root {
+        --bg: #eef1f3;
+        --card: #fff;
+        --tx: #14232b;
+        --mut: #5b6b74;
+        --bd: #cfd8dd;
+        --ac: #0a7c86;
+        --err: #d92d20;
+        --wrn: #b7791f;
+        --ok: #2b8a3e;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          color-scheme: dark;
+          --bg: #0f1a20;
+          --card: #17262e;
+          --tx: #e6eef1;
+          --mut: #92a5ae;
+          --bd: #2c4049;
+          --ac: #4fd1c5;
+          --err: #ff7b6e;
+          --wrn: #f0b84a;
+          --ok: #5fd37a;
+        }
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #0f1a20;
+        --card: #17262e;
+        --tx: #e6eef1;
+        --mut: #92a5ae;
+        --bd: #2c4049;
+        --ac: #4fd1c5;
+        --err: #ff7b6e;
+        --wrn: #f0b84a;
+        --ok: #5fd37a;
+      }
+      html {
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--tx);
+        font:
+          15px/1.5 "Segoe UI",
+          system-ui,
+          -apple-system,
+          Roboto,
+          sans-serif;
+      }
+      #app {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 20px 16px 40px;
+      }
+      h1 {
+        font-size: 24px;
+        margin: 0 0 4px;
+        letter-spacing: -0.01em;
+      }
+      .sub {
+        color: var(--mut);
+        margin: 0 0 16px;
+        max-width: 70ch;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 340px;
+        gap: 16px;
+        align-items: start;
+      }
+      @media (max-width: 880px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        padding: 14px;
+      }
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        color: var(--tx);
+        background: var(--bg);
+        border: 1px solid var(--bd);
+        border-radius: 6px;
+        padding: 6px 10px;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: var(--ac);
+      }
+      button.on {
+        border-color: var(--ac);
+        color: var(--ac);
+        font-weight: 600;
+      }
+      :is(button, select, input):focus-visible {
+        outline: 2px solid var(--ac);
+        outline-offset: 2px;
+      }
+      .sw {
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border-radius: 50%;
+      }
+      .sw.on {
+        outline: 2px solid var(--ac);
+        outline-offset: 2px;
+      }
+      .lab {
+        color: var(--mut);
+        font-size: 13px;
+      }
+      #svg {
+        width: 100%;
+        height: auto;
+        display: block;
+        touch-action: none;
+        user-select: none;
+      }
+      .g {
+        stroke: rgba(128, 128, 128, 0.3);
+        stroke-width: 0.2;
+      }
+      .rl {
+        fill: var(--mut);
+        font-size: 3px;
+      }
+      .lb {
+        fill: var(--tx);
+        font-size: 4.4px;
+        font-weight: 600;
+      }
+      .sl {
+        fill: #fff;
+        font-size: 4.2px;
+        font-weight: 700;
+        text-anchor: middle;
+        dominant-baseline: central;
+        pointer-events: none;
+      }
+      .it {
+        cursor: grab;
+      }
+      .cl {
+        fill: none;
+        stroke: #fff;
+        stroke-opacity: 0.55;
+        stroke-dasharray: 2 1.5;
+        stroke-width: 0.4;
+      }
+      .body {
+        fill: rgba(0, 0, 0, 0.12);
+        stroke: #fff;
+        stroke-opacity: 0.6;
+        stroke-dasharray: 2 1.5;
+        stroke-width: 0.4;
+      }
+      .bad .cl,
+      .bad .body {
+        stroke: var(--err);
+        stroke-opacity: 1;
+        stroke-width: 0.8;
+        fill: rgba(217, 45, 32, 0.25);
+      }
+      .sel .cl,
+      .sel .body {
+        stroke: var(--ac);
+        stroke-opacity: 1;
+        stroke-width: 0.9;
+      }
+      #stat {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        font-weight: 600;
+        margin: 12px 0 4px;
+      }
+      #msgs {
+        margin: 0;
+        padding-left: 18px;
+      }
+      #msgs li {
+        margin: 2px 0;
+      }
+      .e {
+        color: var(--err);
+      }
+      .w {
+        color: var(--wrn);
+      }
+      .ok {
+        color: var(--ok);
+      }
+      .note {
+        color: var(--mut);
+        font-size: 13px;
+        margin: 10px 0 0;
+      }
+      h3 {
+        font-size: 14px;
+        margin: 14px 0 6px;
+      }
+      h3:first-child {
+        margin-top: 0;
+      }
+      .r {
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        gap: 6px;
+        align-items: center;
+        margin: 4px 0;
+        font-size: 14px;
+      }
+      .r b {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .r.on b {
+        color: var(--ac);
+      }
+      .r label {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        color: var(--mut);
+        font-size: 12px;
+      }
+      .r input {
+        width: 64px;
+        padding: 4px 6px;
+      }
+      .r select {
+        padding: 4px 6px;
+      }
+      pre {
+        margin: 8px 0 0;
+        white-space: pre-wrap;
+        font:
+          12px/1.5 Consolas,
+          Menlo,
+          monospace;
+        background: var(--bg);
+        border: 1px solid var(--bd);
+        border-radius: 6px;
+        padding: 10px;
+        user-select: all;
+      }
+      #print {
+        display: none;
+      }
+      @media print {
+        body {
+          background: #fff;
+          color: #000;
+        }
+        #app {
+          display: none;
+        }
+        #print {
+          display: block;
+          padding: 10mm;
+        }
+        #print pre {
+          background: #fff;
+          border: 0;
+          font-size: 11px;
+          user-select: auto;
+        }
+        @page {
+          margin: 8mm;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <h1>Layout do pedal · caixa 1590BB</h1>
+      <p class="sub">
+        Posicione 3 footswitches 3PDT (A/B, Y e BASS), os LEDs e os 4 jacks
+        (Entrada, Guitar 1, Guitar 2, BASS). Arraste na vista de cima ou digite
+        as medidas. Os conflitos aparecem em tempo real.
+      </p>
+      <div class="grid">
+        <div class="card">
+          <div class="bar" id="pre"></div>
+          <svg
+            id="svg"
+            viewBox="-26 -26 171.5 146.5"
+            role="img"
+            aria-label="Vista de cima da caixa 1590BB"
+          ></svg>
+          <div id="stat"></div>
+          <ul id="msgs"></ul>
+          <p class="note">
+            Círculo tracejado: folga do corpo da chave 3PDT (~20 mm). Retângulo
+            tracejado: corpo do jack dentro da caixa (~20 mm de profundidade).
+            Frente do pedal (onde se pisa) = parte de baixo.
+          </p>
+        </div>
+        <div class="card">
+          <div class="bar">
+            <span class="lab">Cor</span
+            ><span id="col" class="bar" style="margin: 0"></span>
+          </div>
+          <div class="bar">
+            <span class="lab">Furo do LED</span>
+            <select id="led">
+              <option value="3">3 mm</option>
+              <option value="5" selected>5 mm</option>
+              <option value="8">8 mm (com bezel)</option>
+            </select>
+          </div>
+          <div id="panel"></div>
+          <h3>Medidas para furar</h3>
+          <pre id="txt"></pre>
+          <p class="note">
+            Para imprimir o gabarito em tamanho real (1:1), use Exportar → PDF
+            da página e imprima a 100%. Confirme o diâmetro do furo com a sua
+            chave (12 a 12,7 mm é o comum para 3PDT).
+          </p>
+        </div>
+      </div>
+    </div>
+    <section id="print">
+      <h2>Gabarito 1:1 · 1590BB (vista de cima)</h2>
+      <svg
+        id="tpl"
+        width="119.5mm"
+        height="94.5mm"
+        viewBox="0 0 119.5 94.5"
+      ></svg>
+      <pre id="ptx"></pre>
+    </section>
+    <script>
+      const BW = 119.5,
+        BH = 94.5,
+        SR = 6.25,
+        CL = 10;
+      const $ = (id) => document.getElementById(id);
+      const sn = (v) => Math.round(v * 2) / 2,
+        cl = (v, a, b) => Math.max(a, Math.min(b, v));
+      const f = (v) => v.toFixed(1).replace(".", ",");
+      const COL = [
+        ["#b8bcc2", "Alumínio"],
+        ["#2a2e34", "Preto"],
+        ["#c0392b", "Vermelho"],
+        ["#2c5fb3", "Azul"],
+      ];
+      const WN = { T: "Traseira", B: "Frente", L: "Esquerda", R: "Direita" };
+      const NM = { ab: "A/B", y: "Y", bass: "BASS" },
+        JN = { in: "Entrada", g1: "Guitar 1", g2: "Guitar 2", bass: "BASS" };
+      const PRE = {
+        classico: {
+          n: "Entrada à esquerda",
+          sw: [
+            [24, 70],
+            [59.75, 70],
+            [95.5, 70],
+          ],
+          led: [
+            [24, 46],
+            [59.75, 46],
+            [95.5, 46],
+          ],
+          jk: [
+            ["L", 30],
+            ["R", 12],
+            ["R", 30],
+            ["R", 48],
+          ],
+        },
+        direita: {
+          n: "Entrada à direita",
+          sw: [
+            [24, 70],
+            [59.75, 70],
+            [95.5, 70],
+          ],
+          led: [
+            [24, 46],
+            [59.75, 46],
+            [95.5, 46],
+          ],
+          jk: [
+            ["R", 30],
+            ["L", 12],
+            ["L", 30],
+            ["L", 48],
+          ],
+        },
+        traseira: {
+          n: "Tudo na traseira",
+          sw: [
+            [24, 68],
+            [59.75, 68],
+            [95.5, 68],
+          ],
+          led: [
+            [24, 44],
+            [59.75, 44],
+            [95.5, 44],
+          ],
+          jk: [
+            ["T", 17.75],
+            ["T", 45.75],
+            ["T", 73.75],
+            ["T", 101.75],
+          ],
+        },
+        tri: {
+          n: "Triângulo",
+          sw: [
+            [28, 72],
+            [91.5, 72],
+            [59.75, 42],
+          ],
+          led: [
+            [28, 50],
+            [91.5, 50],
+            [59.75, 20],
+          ],
+          jk: [
+            ["L", 24],
+            ["R", 24],
+            ["R", 50],
+            ["L", 50],
+          ],
+        },
+      };
+      let S,
+        sel = null,
+        drag = null,
+        pk = "classico",
+        cc = 0;
+      function load(k) {
+        pk = k;
+        const p = PRE[k];
+        S = { sw: {}, led: {}, jk: {} };
+        ["ab", "y", "bass"].forEach((a, i) => {
+          S.sw[a] = { x: p.sw[i][0], y: p.sw[i][1] };
+          S.led[a] = { x: p.led[i][0], y: p.led[i][1] };
+        });
+        ["in", "g1", "g2", "bass"].forEach(
+          (a, i) => (S.jk[a] = { w: p.jk[i][0], p: p.jk[i][1] }),
+        );
+        sel = null;
+        render();
+      }
+      const find = (id) => {
+        const [t, k] = id.split(":");
+        return S[t][k];
+      };
+      const pos = (j) =>
+        j.w == "T"
+          ? [j.p, 0]
+          : j.w == "B"
+            ? [j.p, BH]
+            : j.w == "L"
+              ? [0, j.p]
+              : [BW, j.p];
+      function jr(j) {
+        const [x, y] = pos(j),
+          h = 6,
+          d = 20;
+        return j.w == "T"
+          ? [x - h, 0, x + h, d]
+          : j.w == "B"
+            ? [x - h, BH - d, x + h, BH]
+            : j.w == "L"
+              ? [0, y - h, d, y + h]
+              : [BW - d, y - h, BW, y + h];
+      }
+      const crc = (cx, cy, r, [a, b, c, d]) =>
+        Math.hypot(cx - cl(cx, a, c), cy - cl(cy, b, d)) < r;
+      const ovl = (a, b) =>
+        a[0] < b[2] + 1 &&
+        b[0] < a[2] + 1 &&
+        a[1] < b[3] + 1 &&
+        b[1] < a[3] + 1;
+      function check() {
+        const m = [],
+          bad = new Set(),
+          ls = +$("led").value / 2,
+          K = ["ab", "y", "bass"],
+          J = Object.keys(S.jk);
+        const add = (lv, t, ...ids) => {
+          m.push([lv, t]);
+          ids.forEach((i) => bad.add(i));
+        };
+        K.forEach((a, i) => {
+          const A = S.sw[a];
+          K.slice(i + 1).forEach((b) => {
+            const B = S.sw[b],
+              d = Math.hypot(A.x - B.x, A.y - B.y);
+            if (d < 22)
+              add(
+                2,
+                `${NM[a]} e ${NM[b]} se sobrepõem (${d.toFixed(0)} mm)`,
+                "sw:" + a,
+                "sw:" + b,
+              );
+            else if (d < 32)
+              add(
+                1,
+                `${NM[a]} e ${NM[b]} muito próximas para pisar (${d.toFixed(0)} mm, ideal ≥ 32)`,
+                "sw:" + a,
+                "sw:" + b,
+              );
+          });
+          const e = Math.min(A.x, BW - A.x, A.y, BH - A.y);
+          if (e < 12)
+            add(
+              2,
+              `${NM[a]} perto demais da borda (${e.toFixed(1)} mm, mín. 12)`,
+              "sw:" + a,
+            );
+          K.forEach((b) => {
+            const L = S.led[b];
+            if (Math.hypot(A.x - L.x, A.y - L.y) < SR + ls + 2)
+              add(
+                2,
+                `LED ${NM[b]} encosta na chave ${NM[a]}`,
+                "led:" + b,
+                "sw:" + a,
+              );
+          });
+          const L = S.led[a];
+          if (Math.min(L.x, BW - L.x, L.y, BH - L.y) < ls + 3)
+            add(1, `LED ${NM[a]} muito perto da borda`, "led:" + a);
+          J.forEach((k) => {
+            const r = jr(S.jk[k]);
+            if (crc(A.x, A.y, CL, r))
+              add(
+                2,
+                `Jack ${JN[k]} colide com a chave ${NM[a]}`,
+                "jk:" + k,
+                "sw:" + a,
+              );
+            if (crc(L.x, L.y, ls + 1, r))
+              add(
+                2,
+                `Jack ${JN[k]} colide com o LED ${NM[a]}`,
+                "jk:" + k,
+                "led:" + a,
+              );
+          });
+        });
+        J.forEach((a, i) =>
+          J.slice(i + 1).forEach((b) => {
+            if (ovl(jr(S.jk[a]), jr(S.jk[b])))
+              add(
+                2,
+                `Jacks ${JN[a]} e ${JN[b]} se sobrepõem`,
+                "jk:" + a,
+                "jk:" + b,
+              );
+          }),
+        );
+        return { m, bad };
+      }
+      function render() {
+        const { m, bad } = check(),
+          ls = +$("led").value / 2,
+          c = COL[cc];
+        const q = (id) =>
+          (bad.has(id) ? "bad " : "") + (sel == id ? "sel" : "");
+        let h = `<rect width="${BW}" height="${BH}" rx="3" fill="${c[0]}" stroke="var(--tx)" stroke-width=".6"/>`;
+        for (let x = 10; x < BW; x += 10)
+          h += `<line class="g" x1="${x}" y1="0" x2="${x}" y2="${BH}"/>`;
+        for (let y = 10; y < BH; y += 10)
+          h += `<line class="g" x1="0" y1="${y}" x2="${BW}" y2="${y}"/>`;
+        for (let x = 0; x <= BW; x += 20)
+          h += `<text class="rl" x="${x}" y="-3" text-anchor="middle">${x}</text>`;
+        for (let y = 0; y <= BH; y += 20)
+          h += `<text class="rl" x="-3" y="${y + 1}" text-anchor="end">${y}</text>`;
+        for (const k in S.jk) {
+          const j = S.jk[k],
+            [x, y] = pos(j),
+            a = { T: 0, R: 90, B: 180, L: -90 }[j.w];
+          h += `<g data-id="jk:${k}" class="it ${q("jk:" + k)}" transform="translate(${x} ${y}) rotate(${a})"><rect x="-8" y="-6" width="16" height="26" fill="transparent"/><rect x="-6" y="-5" width="12" height="5" fill="#8b9098"/><rect class="body" x="-6" y="0" width="12" height="20"/><circle r="4.75" fill="#111" stroke="#ddd" stroke-width=".6"/></g>`;
+          const o = {
+            T: [0, -9, "middle"],
+            B: [0, 13, "middle"],
+            L: [-9, 1.5, "end"],
+            R: [9, 1.5, "start"],
+          }[j.w];
+          h += `<text class="lb" x="${x + o[0]}" y="${y + o[1]}" text-anchor="${o[2]}">${JN[k]}</text>`;
+        }
+        for (const k in S.sw) {
+          const s = S.sw[k];
+          h += `<g data-id="sw:${k}" class="it ${q("sw:" + k)}" transform="translate(${s.x} ${s.y})"><circle class="cl" r="${CL}"/><circle r="${SR}" fill="#3a3d42" stroke="#d4d7dc" stroke-width=".8"/><text class="sl">${NM[k]}</text></g>`;
+        }
+        for (const k in S.led) {
+          const l = S.led[k];
+          h += `<g data-id="led:${k}" class="it ${q("led:" + k)}" transform="translate(${l.x} ${l.y})"><circle r="${Math.max(ls + 2, 4)}" fill="transparent"/><circle class="cl" r="${ls + 1.5}"/><circle r="${ls}" fill="#ff3b30" stroke="#fff" stroke-width=".5"/><title>LED ${NM[k]}</title></g>`;
+        }
+        $("svg").innerHTML = h;
+        const er = m.filter((x) => x[0] == 2).length,
+          wr = m.length - er;
+        $("stat").innerHTML = m.length
+          ? `<span class="${er ? "e" : "w"}">${er ? er + " conflito(s)" : ""}${er && wr ? " · " : ""}${wr ? wr + " aviso(s)" : ""}</span>`
+          : '<span class="ok">✓ Sem conflitos</span>';
+        $("msgs").innerHTML = m
+          .map((x) => `<li class="${x[0] == 2 ? "e" : "w"}">${x[1]}</li>`)
+          .join("");
+        panel();
+        text();
+      }
+      const num = (id, k, v) =>
+        `<input type="number" step="0.5" value="${v}" onchange="setv('${id}','${k}',this.value)">`;
+      function panel() {
+        let h = "<h3>Footswitches 3PDT</h3>";
+        for (const k in S.sw) {
+          const id = "sw:" + k,
+            s = S.sw[k];
+          h += `<div class="r ${sel == id ? "on" : ""}"><b onclick="pick('${id}')">${NM[k]}</b><label>X${num(id, "x", s.x)}</label><label>Y${num(id, "y", s.y)}</label></div>`;
+        }
+        h += "<h3>LEDs</h3>";
+        for (const k in S.led) {
+          const id = "led:" + k,
+            s = S.led[k];
+          h += `<div class="r ${sel == id ? "on" : ""}"><b onclick="pick('${id}')">LED ${NM[k]}</b><label>X${num(id, "x", s.x)}</label><label>Y${num(id, "y", s.y)}</label></div>`;
+        }
+        h += "<h3>Jacks (lateral)</h3>";
+        for (const k in S.jk) {
+          const id = "jk:" + k,
+            j = S.jk[k];
+          h += `<div class="r ${sel == id ? "on" : ""}"><b onclick="pick('${id}')">${JN[k]}</b><select onchange="setv('${id}','w',this.value)">${Object.keys(
+            WN,
+          )
+            .map(
+              (w) =>
+                `<option value="${w}"${w == j.w ? " selected" : ""}>${WN[w]}</option>`,
+            )
+            .join(
+              "",
+            )}</select><label>${j.w == "T" || j.w == "B" ? "X" : "Y"}${num(id, "p", j.p)}</label></div>`;
+        }
+        $("panel").innerHTML = h;
+      }
+      function text() {
+        const ls = +$("led").value;
+        let t = `Caixa 1590BB: 119,5 × 94,5 mm, vista de cima\nOrigem: canto superior esquerdo (X para a direita, Y para baixo)\n\nFuros na tampa:\n`;
+        for (const k in S.sw)
+          t += `  Chave ${NM[k]}: Ø12,5  X ${f(S.sw[k].x)}  Y ${f(S.sw[k].y)}\n`;
+        for (const k in S.led)
+          t += `  LED ${NM[k]}: Ø${ls}  X ${f(S.led[k].x)}  Y ${f(S.led[k].y)}\n`;
+        t += `\nJacks (furo Ø9,5, centro da altura da lateral):\n`;
+        for (const k in S.jk) {
+          const j = S.jk[k];
+          t += `  ${JN[k]}: lateral ${WN[j.w].toLowerCase()}, a ${f(j.p)} mm do canto ${j.w == "T" || j.w == "B" ? "esquerdo" : "superior"}\n`;
+        }
+        $("txt").textContent = t;
+        $("ptx").textContent = t;
+        let p = `<rect width="${BW}" height="${BH}" fill="none" stroke="#000" stroke-width=".3"/>`;
+        const X = (x, y, r, l) =>
+          `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#000" stroke-width=".3"/><path d="M${x - r - 2} ${y}H${x + r + 2}M${x} ${y - r - 2}V${y + r + 2}" stroke="#000" stroke-width=".15"/><text x="${x + r + 1.5}" y="${y - r - 1}" font-size="3" font-family="sans-serif">${l}</text>`;
+        for (const k in S.sw) p += X(S.sw[k].x, S.sw[k].y, SR, NM[k]);
+        for (const k in S.led) p += X(S.led[k].x, S.led[k].y, ls / 2, "LED");
+        for (const k in S.jk) {
+          const j = S.jk[k],
+            [x, y] = pos(j),
+            dx = j.w == "L" ? 5 : j.w == "R" ? -5 : 0,
+            dy = j.w == "T" ? 5 : j.w == "B" ? -5 : 0;
+          p += `<path d="M${x} ${y}L${x + dx} ${y + dy}" stroke="#000" stroke-width=".4"/><text x="${x + dx * 2.2}" y="${y + dy * 2.2 + 1}" font-size="3" font-family="sans-serif" text-anchor="middle">${JN[k]}</text>`;
+        }
+        $("tpl").innerHTML = p;
+      }
+      function pick(id) {
+        sel = id;
+        render();
+      }
+      function setv(id, k, v) {
+        const it = find(id);
+        if (k == "w") {
+          it.w = v;
+          it.p = cl(it.p, 10, (v == "T" || v == "B" ? BW : BH) - 10);
+        } else {
+          v = parseFloat(v);
+          if (isNaN(v)) return render();
+          const t = id.split(":")[0];
+          if (k == "p")
+            it.p = cl(v, 10, (it.w == "T" || it.w == "B" ? BW : BH) - 10);
+          else it[k] = cl(v, 0, k == "x" ? BW : BH);
+        }
+        sel = id;
+        render();
+      }
+      const svg = $("svg");
+      const pt = (e) => {
+        const p = svg.createSVGPoint();
+        p.x = e.clientX;
+        p.y = e.clientY;
+        return p.matrixTransform(svg.getScreenCTM().inverse());
+      };
+      svg.onpointerdown = (e) => {
+        const g = e.target.closest("[data-id]");
+        if (!g) return;
+        drag = g.dataset.id;
+        sel = drag;
+        svg.setPointerCapture(e.pointerId);
+        render();
+      };
+      svg.onpointermove = (e) => {
+        if (!drag) return;
+        const p = pt(e),
+          it = find(drag);
+        if (it.w) {
+          const x = cl(p.x, 0, BW),
+            y = cl(p.y, 0, BH),
+            d = { T: y, B: BH - y, L: x, R: BW - x },
+            w = Object.keys(d).reduce((a, b) => (d[a] <= d[b] ? a : b)),
+            h = w == "T" || w == "B";
+          it.w = w;
+          it.p = sn(cl(h ? x : y, 10, (h ? BW : BH) - 10));
+        } else {
+          it.x = sn(cl(p.x, 3, BW - 3));
+          it.y = sn(cl(p.y, 3, BH - 3));
+        }
+        render();
+      };
+      svg.onpointerup = svg.onpointercancel = () => {
+        drag = null;
+      };
+      $("pre").innerHTML = Object.keys(PRE)
+        .map((k) => `<button data-k="${k}">${PRE[k].n}</button>`)
+        .join("");
+      $("pre").onclick = (e) => {
+        const k = e.target.dataset.k;
+        if (k) {
+          load(k);
+          [...$("pre").children].forEach((b) =>
+            b.classList.toggle("on", b.dataset.k == k),
+          );
+        }
+      };
+      $("col").innerHTML = COL.map(
+        (c, i) =>
+          `<button class="sw${i ? "" : " on"}" style="background:${c[0]}" title="${c[1]}" aria-label="${c[1]}" data-c="${i}"></button>`,
+      ).join("");
+      $("col").onclick = (e) => {
+        const i = e.target.dataset.c;
+        if (i == null) return;
+        cc = +i;
+        [...$("col").children].forEach((b) =>
+          b.classList.toggle("on", b.dataset.c == i),
+        );
+        render();
+      };
+      $("led").onchange = render;
+      $("pre").children[0].classList.add("on");
+      load("classico");
+    </script>
+  </body>
+</html>
