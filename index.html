@@ -236,6 +236,36 @@
       h3:first-child {
         margin-top: 0;
       }
+      .measure-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .measure-head h3 {
+        margin: 14px 0 6px;
+      }
+      .layout-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+      .layout-actions button {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .layout-actions svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.7;
+      }
       .r {
         display: grid;
         grid-template-columns: 1fr auto auto;
@@ -344,7 +374,37 @@
             </select>
           </div>
           <div id="panel"></div>
-          <h3>Medidas para furar</h3>
+          <div class="measure-head">
+            <h3>Medidas para furar</h3>
+            <div class="layout-actions">
+              <button
+                id="copy-layout"
+                type="button"
+                aria-label="Copiar layout"
+                title="Copiar layout"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="8" y="8" width="12" height="13" rx="2" />
+                  <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3" />
+                </svg>
+                Copiar
+              </button>
+              <button
+                id="paste-layout"
+                type="button"
+                aria-label="Colar layout"
+                title="Colar layout"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M9 4H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2" />
+                  <rect x="9" y="2" width="6" height="4" rx="1" />
+                  <path d="M9 13h6m-6 4h6" />
+                </svg>
+                Colar
+              </button>
+              <span id="clip-status" class="lab" role="status" aria-live="polite"></span>
+            </div>
+          </div>
           <pre id="txt"></pre>
           <p class="note">
             Para imprimir o gabarito em tamanho real (1:1), use Exportar → PDF
@@ -478,6 +538,124 @@
         );
         sel = null;
         render();
+      }
+      const layoutFormat = "1590bb-layout";
+      const itemKeys = {
+        sw: ["ab", "y", "bass"],
+        led: ["ab", "y", "bass"],
+        jk: ["in", "g1", "g2", "bass"],
+      };
+      function layoutData() {
+        return {
+          format: layoutFormat,
+          version: 1,
+          ledHole: +$("led").value,
+          color: cc,
+          sw: S.sw,
+          led: S.led,
+          jk: S.jk,
+        };
+      }
+      function isRecord(value) {
+        return value !== null && typeof value === "object" && !Array.isArray(value);
+      }
+      function validItems(items, type) {
+        if (!isRecord(items) || !itemKeys[type].every((key) => isRecord(items[key])))
+          return false;
+        if (type == "jk")
+          return itemKeys.jk.every(
+            (key) =>
+              ["T", "B", "L", "R"].includes(items[key].w) &&
+              Number.isFinite(items[key].p) &&
+              items[key].p >= 10 &&
+              items[key].p <=
+                (items[key].w == "T" || items[key].w == "B" ? BW : BH) - 10,
+          );
+        return itemKeys[type].every(
+          (key) =>
+            Number.isFinite(items[key].x) &&
+            Number.isFinite(items[key].y) &&
+            items[key].x >= 0 &&
+            items[key].x <= BW &&
+            items[key].y >= 0 &&
+            items[key].y <= BH,
+        );
+      }
+      function applyLayout(value) {
+        if (
+          !isRecord(value) ||
+          value.format != layoutFormat ||
+          value.version != 1 ||
+          ![3, 5, 8].includes(value.ledHole) ||
+          !Number.isInteger(value.color) ||
+          value.color < 0 ||
+          value.color >= COL.length ||
+          !validItems(value.sw, "sw") ||
+          !validItems(value.led, "led") ||
+          !validItems(value.jk, "jk")
+        )
+          throw new Error("O conteúdo não é um layout 1590BB válido.");
+        $("led").value = value.ledHole;
+        cc = value.color;
+        S = {
+          sw: Object.fromEntries(itemKeys.sw.map((key) => [key, { ...value.sw[key] }])),
+          led: Object.fromEntries(itemKeys.led.map((key) => [key, { ...value.led[key] }])),
+          jk: Object.fromEntries(itemKeys.jk.map((key) => [key, { ...value.jk[key] }])),
+        };
+        sel = null;
+        [...$("col").children].forEach((button, index) =>
+          button.classList.toggle("on", index == cc),
+        );
+        [...$("pre").querySelectorAll("[data-k]")].forEach((button) =>
+          button.classList.remove("on"),
+        );
+        render();
+      }
+      function setClipboardStatus(message) {
+        $("clip-status").textContent = message;
+      }
+      async function copyLayout() {
+        const content = JSON.stringify(layoutData(), null, 2);
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(content);
+          } else {
+            const field = document.createElement("textarea");
+            field.value = content;
+            field.style.position = "fixed";
+            field.style.opacity = "0";
+            document.body.appendChild(field);
+            field.select();
+            const copied = document.execCommand("copy");
+            field.remove();
+            if (!copied) throw new Error("Cópia não permitida pelo navegador.");
+          }
+          setClipboardStatus("Layout copiado.");
+        } catch (error) {
+          setClipboardStatus(`Não foi possível copiar: ${error.message}`);
+        }
+      }
+      async function pasteLayout() {
+        let content;
+        try {
+          if (!navigator.clipboard?.readText)
+            throw new Error("Leitura da área de transferência indisponível.");
+          content = await navigator.clipboard.readText();
+        } catch {
+          content = window.prompt(
+            "Cole aqui o layout 1590BB copiado anteriormente (JSON):",
+          );
+          if (content === null) {
+            setClipboardStatus("Colagem cancelada.");
+            return;
+          }
+        }
+        try {
+          applyLayout(JSON.parse(content));
+          setClipboardStatus("Layout colado.");
+        } catch (error) {
+          setClipboardStatus(`Não foi possível colar: ${error.message}`);
+        }
       }
       const find = (id) => {
         const [t, k] = id.split(":");
@@ -781,6 +959,8 @@
         render();
       };
       $("led").onchange = render;
+      $("copy-layout").onclick = copyLayout;
+      $("paste-layout").onclick = pasteLayout;
       $("pre").children[0].classList.add("on");
       load("classico");
     </script>
